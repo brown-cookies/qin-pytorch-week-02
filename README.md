@@ -260,7 +260,7 @@ The dataset have approx 101k encounters over 130 hospitals over 10 years (1999-2
 It has no hospital ids for me to check the spread of the readmittion so I assumed every hospital the same and treat the data as one big hospital, `~101k / 3,650 days ≈ 28 encounters a day`. I do not understand how hospital staffing works, but I understand that in 130 hospitals, they have a different staffing mechanics. 
 
 **Explaination:** The dataset have approx 101k encounters over 130 hospitals over 10 years (1999-2008).
-It has no hospital ids for me to check the spread of the readmittion so I assumed every hospital the same , `~101k / 3,650 days ≈ 28 encounters a day`. I do not understand how hospital staffing works, but I understand that in 130 hospitals, they have a different staffing mechanics. I treat this as rough guide.
+It has no hospital ids for me to check the spread of the readmittion so I assumed every hospital the same, `~101k / 3,650 days ≈ 28 encounters a day`. I do not understand how hospital staffing works, but I understand that in 130 hospitals, they have a different staffing mechanics. I treat this as rough guide.
 
 **Assumption:** Assuming a nurse can review 10 patients a day on a single shift. 10 out of 28 is approximately 36% patients. My validation and test set is ~15k encounters, at 36%, this is about 5400.
 
@@ -345,3 +345,4 @@ no longer predicts everyone as "not readmitted".
 | `tests/test_data` | Asked AI to help me what kind of test should I write, with references of `torch/week-01-solution`  |
 | `tests/test_checkpoint` | Asked AI for guidance why the test keeps failing and help me diagnose the problem |
 | `src/helper` | Asked AI for formatting the `print_numbers` into much more readable data |
+| `src/eval` | Asked AI to explain the idea of recall@k / precision@k, and guide me how to implement it with my existing evaluation both in my model and baselines. |

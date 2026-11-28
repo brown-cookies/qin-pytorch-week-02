@@ -25,24 +25,3 @@ def get_gradient_boosted_baseline(X, y, cfg: Config):
     )
 
     return classifier.fit(X, y)
-
-
-def evaluate_baseline(model, X, y, threshold=0.5):
-    scores = model.predict_proba(X)[:, 1]
-    predictions = (scores >= threshold).astype(int)
-
-    accuracy = accuracy_score(y, predictions)
-    precision = precision_score(y, predictions, zero_division=0)
-    recall = recall_score(y, predictions, zero_division=0)
-    f1 = f1_score(y, predictions, zero_division=0)
-    confusion = confusion_matrix(y, predictions, labels=[0, 1])
-    pr_auc = average_precision_score(y, scores)
-
-    return {
-        "accuracy": float(accuracy),
-        "precision": float(precision),
-        "recall": float(recall),
-        "f1": float(f1),
-        "pr_auc": float(pr_auc),
-        "confusion": confusion.tolist(),
-    }

@@ -5,13 +5,13 @@ import sys
 
 import torch
 
-from src.baseline import evaluate_baseline, get_gradient_boosted_baseline, get_trivial_baseline
+from src.baseline import get_gradient_boosted_baseline, get_trivial_baseline
 from src.checkpoint import load_checkpoint
 from src.cli import parse_args
 from src.config import get_config
 from src.data.features import PATIENT_ID
 from src.data.pipeline import prepare_data
-from src.eval import evaluate_model
+from src.eval import evaluate_baseline, evaluate_model
 from src.helper import print_numbers
 from src.loader import make_loader
 from src.model import ReadmittanceModel
@@ -76,10 +76,29 @@ def run():
             cfg=cfg
         )
 
+        trivial = evaluate_baseline(
+            trivial_baseline,
+            X_val, y_val,
+            threshold=cfg.threshold,
+            capacity=cfg.review_capacity
+        )
+        hgb = evaluate_baseline(
+            gradient_boosted_baseline,
+            X_val, y_val,
+            threshold=cfg.threshold,
+            capacity=cfg.review_capacity
+        )
+        my_model_scores = evaluate_model(
+            model=model,
+            loader=val_loader,
+            threshold=cfg.threshold,
+            capacity=cfg.review_capacity
+        )
+
         results = {
-            "trivial": evaluate_baseline(trivial_baseline, X_val, y_val, threshold=cfg.threshold),
-            "hgb": evaluate_baseline(gradient_boosted_baseline, X_val, y_val, threshold=cfg.threshold),
-            "model": evaluate_model(model=model, loader=val_loader, threshold=cfg.threshold)
+            "trivial": trivial,
+            "hgb": hgb,
+            "model": my_model_scores,
         }
 
         print_numbers(results)
@@ -142,10 +161,29 @@ def command_train(out, is_smoke=False):
 
     load_checkpoint(model=model, optim=optimizer, path=out, name="best_run.pt")
 
+    trivial = evaluate_baseline(
+        trivial_baseline,
+        X_val, y_val,
+        threshold=cfg.threshold,
+        capacity=cfg.review_capacity
+    )
+    hgb = evaluate_baseline(
+        gradient_boosted_baseline,
+        X_val, y_val,
+        threshold=cfg.threshold,
+        capacity=cfg.review_capacity
+    )
+    my_model_scores = evaluate_model(
+        model=model,
+        loader=val_loader,
+        threshold=cfg.threshold,
+        capacity=cfg.review_capacity
+    )
+
     results = {
-        "trivial": evaluate_baseline(trivial_baseline, X_val, y_val, threshold=cfg.threshold),
-        "hgb": evaluate_baseline(gradient_boosted_baseline, X_val, y_val, threshold=cfg.threshold),
-        "model": evaluate_model(model=model, loader=val_loader, threshold=cfg.threshold)
+        "trivial": trivial,
+        "hgb": hgb,
+        "model": my_model_scores
     }
 
     print_numbers(results)
@@ -175,7 +213,7 @@ def command_evaluate(checkpoint, out):
     model.load_state_dict(ckpt["model"])
 
     result = evaluate_model(
-        model=model, loader=test_loader, threshold=cfg.threshold
+        model=model, loader=test_loader, threshold=cfg.threshold, capacity=cfg.capacity
     )
 
     metrics = {
@@ -185,6 +223,9 @@ def command_evaluate(checkpoint, out):
         "test_f1": float(result["f1"]),
         "test_pr_auc": float(result["pr_auc"]),
         "test_confusion": result["confusion"],
+        "test_k": result["review_capacity"]["k"],
+        "test_precision_at_k": result["review_capacity"]["precision_at_k"],
+        "test_recall_at_k": result["review_capacity"]["recall_at_k"],
         "threshold": cfg.threshold,
     }
 

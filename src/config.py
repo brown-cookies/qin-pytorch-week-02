@@ -15,7 +15,7 @@ class Config:
     epochs: int = 30
     learning_rate: float = 0.01
     threshold: float = 0.5
-    review_capacity: int = 5400
+    review_capacity: float = 0.36
 
 
 def get_config(*, is_ci=False, is_smoke=False) -> Config:
