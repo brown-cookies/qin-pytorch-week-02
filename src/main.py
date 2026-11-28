@@ -213,7 +213,10 @@ def command_evaluate(checkpoint, out):
     model.load_state_dict(ckpt["model"])
 
     result = evaluate_model(
-        model=model, loader=test_loader, threshold=cfg.threshold, capacity=cfg.capacity
+        model=model,
+        loader=test_loader,
+        threshold=cfg.threshold,
+        capacity=cfg.review_capacity
     )
 
     metrics = {
@@ -223,9 +226,9 @@ def command_evaluate(checkpoint, out):
         "test_f1": float(result["f1"]),
         "test_pr_auc": float(result["pr_auc"]),
         "test_confusion": result["confusion"],
-        "test_k": result["review_capacity"]["k"],
-        "test_precision_at_k": result["review_capacity"]["precision_at_k"],
-        "test_recall_at_k": result["review_capacity"]["recall_at_k"],
+        "test_k": result["review"]["k"],
+        "test_precision_at_k": result["review"]["precision_at_k"],
+        "test_recall_at_k": result["review"]["recall_at_k"],
         "threshold": cfg.threshold,
     }
 
