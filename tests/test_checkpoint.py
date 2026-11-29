@@ -22,6 +22,7 @@ def test_round_trip_weights_and_bias_match(tmp_path):
     save_checkpoint(
         epoch=1,
         model=model,
+        scaler=None,
         optim=optim,
         history={},
         best_val_loss=0.5,
@@ -35,6 +36,7 @@ def test_round_trip_weights_and_bias_match(tmp_path):
     load_checkpoint(
         model=new_model,
         optim=new_optim,
+        scaler=None,
         path=tmp_path
     )
 
@@ -90,6 +92,7 @@ def test_resume_run_match_with_uninterrupted_run(tmp_path, cfg):
 
     train_model(
         model=i_model,
+        scaler=None,
         train_loader=i_train_loader,
         val_loader=i_val_loader,
         optimizer=i_optim,
@@ -107,6 +110,7 @@ def test_resume_run_match_with_uninterrupted_run(tmp_path, cfg):
 
     train_model(
         model=u_model,
+        scaler=None,
         train_loader=u_train_loader,
         val_loader=u_val_loader,
         optimizer=u_optim,
@@ -122,6 +126,7 @@ def test_resume_run_match_with_uninterrupted_run(tmp_path, cfg):
 
     train_model(
         model=r_model,
+        scaler=None,
         train_loader=r_train_loader,
         val_loader=r_val_loader,
         optimizer=r_optim,
