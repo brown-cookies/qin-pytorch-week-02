@@ -163,7 +163,13 @@ def command_train(out, is_smoke=False):
         cfg=cfg
     )
 
-    load_checkpoint(model=model, optim=optimizer, path=out, name="best_run.pt")
+    load_checkpoint(
+        model=model,
+        optim=optimizer,
+        scaler=d["scaler"],
+        path=out,
+        name="best_run.pt"
+    )
 
     trivial = evaluate_baseline(
         trivial_baseline,
