@@ -51,7 +51,7 @@ def split_indices(*, groups, val_split: float, test_split: float, seed: int):
     }
 
 
-def split_train_val_test(*, df: pd.DataFrame, cfg: Config):
+def split_train_val_test(*, df: pd.DataFrame, cfg: Config, scaler=None):
     """
     Build the hospital dataset, split it by patient, standardize the
     numeric features, and convert everything into PyTorch tensors.
@@ -83,8 +83,12 @@ def split_train_val_test(*, df: pd.DataFrame, cfg: Config):
     num_neg = np.sum(y_train == 0)
     pos_weight = torch.tensor([num_neg / num_pos], dtype=torch.float32)
 
-    scaler = StandardScaler()
-    X_train[NUMERIC_COLS] = scaler.fit_transform(X_train[NUMERIC_COLS])
+    if scaler is None:
+        scaler = StandardScaler()
+        X_train[NUMERIC_COLS] = scaler.fit_transform(X_train[NUMERIC_COLS])
+    else:
+        X_train[NUMERIC_COLS] = scaler.transform(X_train[NUMERIC_COLS])
+
     X_val[NUMERIC_COLS] = scaler.transform(X_val[NUMERIC_COLS])
     X_test[NUMERIC_COLS] = scaler.transform(X_test[NUMERIC_COLS])
 

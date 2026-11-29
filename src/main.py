@@ -40,6 +40,8 @@ def run():
         y_val = d["y_val"]
         y_test = d["y_test"]
 
+        scaler = d["scaler"]
+
         train_loader = make_loader(
             X_train,
             y_train,
@@ -67,6 +69,7 @@ def run():
 
         history = train_model(
             model=model,
+            scaler=scaler,
             train_loader=train_loader,
             val_loader=val_loader,
             optimizer=optimizer,
@@ -150,6 +153,7 @@ def command_train(out, is_smoke=False):
 
     history = train_model(
         model=model,
+        scaler=d["scaler"],
         train_loader=train_loader,
         val_loader=val_loader,
         optimizer=optimizer,
@@ -198,9 +202,17 @@ def command_evaluate(checkpoint, out):
 
     torch.manual_seed(cfg.seed)
 
+    ckpt = torch.load(
+        checkpoint_path,
+        map_location="cpu",
+        weights_only=False
+    )
+
+    scaler = ckpt["scaler"]
+
     df = prepare_data()
 
-    d = split_train_val_test(df=df, cfg=cfg)
+    d = split_train_val_test(df=df, cfg=cfg, scaler=scaler)
     X_test = d["X_test"]
     y_test = d["y_test"]
 
@@ -208,7 +220,6 @@ def command_evaluate(checkpoint, out):
 
     n_features = X_test.shape[1]
     model = ReadmittanceModel(n_features).to(cfg.device)
-    ckpt = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
 
     model.load_state_dict(ckpt["model"])
 

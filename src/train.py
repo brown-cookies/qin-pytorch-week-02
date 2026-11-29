@@ -31,7 +31,7 @@ def _calculate_val_loss_acc(*, model, val_loader, criterion, cfg: Config):
     return val_loss, val_acc
 
 
-def train_model(*, model, train_loader, val_loader, optimizer, criterion, resume=False, checkpoint_path, cfg: Config):
+def train_model(*, model, scaler, train_loader, val_loader, optimizer, criterion, resume=False, checkpoint_path, cfg: Config):
     """Train the model"""
     epochs = cfg.epochs
     lr = cfg.learning_rate
@@ -48,6 +48,7 @@ def train_model(*, model, train_loader, val_loader, optimizer, criterion, resume
     if resume:
         ckpt = load_checkpoint(
             model=model,
+            scaler=scaler,
             optim=optimizer,
             path=checkpoint_path,
             name="last_run.pt"
@@ -97,6 +98,7 @@ def train_model(*, model, train_loader, val_loader, optimizer, criterion, resume
             save_checkpoint(
                 epoch=epoch,
                 model=model,
+                scaler=scaler,
                 optim=optimizer,
                 history={
                     "train_loss_per_epoch": train_loss_per_epoch,
@@ -111,6 +113,7 @@ def train_model(*, model, train_loader, val_loader, optimizer, criterion, resume
         save_checkpoint(
             epoch=epoch,
             model=model,
+            scaler=scaler,
             optim=optimizer,
             history={
                 "train_loss_per_epoch": train_loss_per_epoch,
