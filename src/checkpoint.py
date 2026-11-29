@@ -22,7 +22,7 @@ def save_checkpoint(*, epoch, model, optim, scaler, history, best_val_loss, path
     torch.save(state, ckpt_path)
 
 
-def load_checkpoint(*, model, optim, scaler, path, name="best_run.pt"):
+def load_checkpoint(*, model, optim, path, name="best_run.pt"):
     ckpt_path = Path(path) / name
     ckpt = torch.load(
         ckpt_path,

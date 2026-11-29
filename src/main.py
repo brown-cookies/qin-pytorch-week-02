@@ -166,7 +166,6 @@ def command_train(out, is_smoke=False):
     load_checkpoint(
         model=model,
         optim=optimizer,
-        scaler=d["scaler"],
         path=out,
         name="best_run.pt"
     )

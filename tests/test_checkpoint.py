@@ -36,7 +36,6 @@ def test_round_trip_weights_and_bias_match(tmp_path):
     load_checkpoint(
         model=new_model,
         optim=new_optim,
-        scaler=None,
         path=tmp_path
     )
 

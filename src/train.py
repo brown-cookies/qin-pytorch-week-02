@@ -48,7 +48,6 @@ def train_model(*, model, scaler, train_loader, val_loader, optimizer, criterion
     if resume:
         ckpt = load_checkpoint(
             model=model,
-            scaler=scaler,
             optim=optimizer,
             path=checkpoint_path,
             name="last_run.pt"
