@@ -3,7 +3,7 @@ from pathlib import Path
 import torch
 
 
-def save_checkpoint(*, epoch, model, optim, history, best_val_loss, path, name="best_run.pt"):
+def save_checkpoint(*, epoch, model, optim, scaler, history, best_val_loss, path, name="best_run.pt"):
     directory = Path(path)
     directory.mkdir(parents=True, exist_ok=True)
 
@@ -16,6 +16,7 @@ def save_checkpoint(*, epoch, model, optim, history, best_val_loss, path, name="
         "history": history,
         "best_val_loss": best_val_loss,
         "rng_state": torch.get_rng_state(),
+        "scaler": scaler,
     }
 
     torch.save(state, ckpt_path)
@@ -26,7 +27,7 @@ def load_checkpoint(*, model, optim, path, name="best_run.pt"):
     ckpt = torch.load(
         ckpt_path,
         map_location="cpu",
-        weights_only=True,
+        weights_only=False
     )
 
     model.load_state_dict(ckpt["model"])

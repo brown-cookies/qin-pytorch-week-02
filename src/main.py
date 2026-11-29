@@ -5,13 +5,13 @@ import sys
 
 import torch
 
-from src.baseline import evaluate_baseline, get_gradient_boosted_baseline, get_trivial_baseline
+from src.baseline import get_gradient_boosted_baseline, get_trivial_baseline
 from src.checkpoint import load_checkpoint
 from src.cli import parse_args
 from src.config import get_config
 from src.data.features import PATIENT_ID
 from src.data.pipeline import prepare_data
-from src.eval import evaluate_model
+from src.eval import evaluate_baseline, evaluate_model
 from src.helper import print_numbers
 from src.loader import make_loader
 from src.model import ReadmittanceModel
@@ -40,6 +40,8 @@ def run():
         y_val = d["y_val"]
         y_test = d["y_test"]
 
+        scaler = d["scaler"]
+
         train_loader = make_loader(
             X_train,
             y_train,
@@ -67,19 +69,39 @@ def run():
 
         history = train_model(
             model=model,
+            scaler=scaler,
             train_loader=train_loader,
             val_loader=val_loader,
             optimizer=optimizer,
             criterion=criterion,
             resume=False,
-            checkpoint_path="runs/",
+            checkpoint_path=f"runs/{seed}",
             cfg=cfg
         )
 
+        trivial = evaluate_baseline(
+            trivial_baseline,
+            X_val, y_val,
+            threshold=cfg.threshold,
+            capacity=cfg.review_capacity
+        )
+        hgb = evaluate_baseline(
+            gradient_boosted_baseline,
+            X_val, y_val,
+            threshold=cfg.threshold,
+            capacity=cfg.review_capacity
+        )
+        my_model_scores = evaluate_model(
+            model=model,
+            loader=val_loader,
+            threshold=cfg.threshold,
+            capacity=cfg.review_capacity
+        )
+
         results = {
-            "trivial": evaluate_baseline(trivial_baseline, X_val, y_val, threshold=cfg.threshold),
-            "hgb": evaluate_baseline(gradient_boosted_baseline, X_val, y_val, threshold=cfg.threshold),
-            "model": evaluate_model(model=model, loader=val_loader, threshold=cfg.threshold)
+            "trivial": trivial,
+            "hgb": hgb,
+            "model": my_model_scores,
         }
 
         print_numbers(results)
@@ -131,6 +153,7 @@ def command_train(out, is_smoke=False):
 
     history = train_model(
         model=model,
+        scaler=d["scaler"],
         train_loader=train_loader,
         val_loader=val_loader,
         optimizer=optimizer,
@@ -140,12 +163,36 @@ def command_train(out, is_smoke=False):
         cfg=cfg
     )
 
-    load_checkpoint(model=model, optim=optimizer, path=out, name="best_run.pt")
+    load_checkpoint(
+        model=model,
+        optim=optimizer,
+        path=out,
+        name="best_run.pt"
+    )
+
+    trivial = evaluate_baseline(
+        trivial_baseline,
+        X_val, y_val,
+        threshold=cfg.threshold,
+        capacity=cfg.review_capacity
+    )
+    hgb = evaluate_baseline(
+        gradient_boosted_baseline,
+        X_val, y_val,
+        threshold=cfg.threshold,
+        capacity=cfg.review_capacity
+    )
+    my_model_scores = evaluate_model(
+        model=model,
+        loader=val_loader,
+        threshold=cfg.threshold,
+        capacity=cfg.review_capacity
+    )
 
     results = {
-        "trivial": evaluate_baseline(trivial_baseline, X_val, y_val, threshold=cfg.threshold),
-        "hgb": evaluate_baseline(gradient_boosted_baseline, X_val, y_val, threshold=cfg.threshold),
-        "model": evaluate_model(model=model, loader=val_loader, threshold=cfg.threshold)
+        "trivial": trivial,
+        "hgb": hgb,
+        "model": my_model_scores
     }
 
     print_numbers(results)
@@ -160,9 +207,17 @@ def command_evaluate(checkpoint, out):
 
     torch.manual_seed(cfg.seed)
 
+    ckpt = torch.load(
+        checkpoint_path,
+        map_location="cpu",
+        weights_only=False
+    )
+
+    scaler = ckpt["scaler"]
+
     df = prepare_data()
 
-    d = split_train_val_test(df=df, cfg=cfg)
+    d = split_train_val_test(df=df, cfg=cfg, scaler=scaler)
     X_test = d["X_test"]
     y_test = d["y_test"]
 
@@ -170,12 +225,14 @@ def command_evaluate(checkpoint, out):
 
     n_features = X_test.shape[1]
     model = ReadmittanceModel(n_features).to(cfg.device)
-    ckpt = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
 
     model.load_state_dict(ckpt["model"])
 
     result = evaluate_model(
-        model=model, loader=test_loader, threshold=cfg.threshold
+        model=model,
+        loader=test_loader,
+        threshold=cfg.threshold,
+        capacity=cfg.review_capacity
     )
 
     metrics = {
@@ -185,6 +242,9 @@ def command_evaluate(checkpoint, out):
         "test_f1": float(result["f1"]),
         "test_pr_auc": float(result["pr_auc"]),
         "test_confusion": result["confusion"],
+        "test_k": result["review"]["k"],
+        "test_precision_at_k": result["review"]["precision_at_k"],
+        "test_recall_at_k": result["review"]["recall_at_k"],
         "threshold": cfg.threshold,
     }
 

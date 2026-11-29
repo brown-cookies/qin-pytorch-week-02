@@ -1,3 +1,6 @@
+import math
+
+import numpy as np
 import torch
 from sklearn.metrics import (
     accuracy_score,
@@ -14,11 +17,7 @@ from src.model import ReadmittanceModel
 import torch
 
 
-def val_metrics():
-    ...
-
-
-def evaluate_model(*, model, loader, threshold=0.5):
+def evaluate_model(*, model, loader, threshold, capacity):
     model.eval()
 
     predictions = []
@@ -43,6 +42,8 @@ def evaluate_model(*, model, loader, threshold=0.5):
     confusion = confusion_matrix(actual, predictions, labels=[0, 1])
     pr_auc = average_precision_score(actual, scores)
 
+    review = review_capacity(actual, scores, capacity)
+
     return {
         "accuracy": accuracy,
         "precision": precision,
@@ -50,4 +51,49 @@ def evaluate_model(*, model, loader, threshold=0.5):
         "f1": f1,
         "pr_auc": float(pr_auc),
         "confusion": confusion.tolist(),
+        "review": review,
+    }
+
+
+def evaluate_baseline(model, X, y, threshold, capacity):
+    scores = model.predict_proba(X)[:, 1]
+    predictions = (scores >= threshold).astype(int)
+
+    accuracy = accuracy_score(y, predictions)
+    precision = precision_score(y, predictions, zero_division=0)
+    recall = recall_score(y, predictions, zero_division=0)
+    f1 = f1_score(y, predictions, zero_division=0)
+    confusion = confusion_matrix(y, predictions, labels=[0, 1])
+    pr_auc = average_precision_score(y, scores)
+
+    review = review_capacity(y, scores, capacity)
+
+    return {
+        "accuracy": float(accuracy),
+        "precision": float(precision),
+        "recall": float(recall),
+        "f1": float(f1),
+        "pr_auc": float(pr_auc),
+        "confusion": confusion.tolist(),
+        "review": review
+    }
+
+
+def review_capacity(y, scores, capacity):
+    y = np.asarray(y)
+    scores = np.asarray(scores)
+
+    k = math.floor(capacity * len(y))
+
+    sort = np.argsort(-scores)
+
+    flagged = y[sort[:k]]
+
+    precision_at_k = float(np.sum(flagged == 1) / len(flagged))
+    recall_at_k = float(np.sum(flagged == 1) / np.sum(y == 1))
+
+    return {
+        "k": k,
+        "precision_at_k": precision_at_k,
+        "recall_at_k": recall_at_k,
     }

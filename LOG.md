@@ -383,3 +383,105 @@ F1:  0.2650234741784038
 PR-AUC:  0.22815517456710088
 Confusion Matrix:  [[7872, 5695], [567, 1129]]
 ```
+
+# 16th run Scores at threshold 0.5 on validation
+
+What changed: Added review capacity precision@k recall@k
+Why changed: To add review capacity
+What happened: Shows the results of review capacity
+
+```
+Training at seed: 42
+--------------------------------------------------------------------------
+Metric                   Trivial                  HGB             My model
+--------------------------------------------------------------------------
+Accuracy      0.8888816091200944   0.8888816091200944   0.6213719452270196
+Precision                    0.0                  0.0   0.1674539827333442
+Recall                       0.0                  0.0   0.6061320754716981
+F1                           0.0                  0.0   0.2624122527121889
+PR-AUC       0.11111839087990566  0.22797038159861208  0.21683630745238044
+Prec@k       0.11467054969057153   0.1772843101565344   0.1718238077903167
+Recall@k      0.3714622641509434   0.5742924528301887   0.5566037735849056
+--------------------------------------------------------------------------
+
+k = 5494 flagged (review capacity applied to this set)
+
+Confusion matrices (rows = actual, columns = predicted)
+
+Trivial
+              pred 0    pred 1
+  actual 0     13567         0
+  actual 1      1696         0
+
+HGB
+              pred 0    pred 1
+  actual 0     13567         0
+  actual 1      1696         0
+
+My model
+              pred 0    pred 1
+  actual 0      8456      5111
+  actual 1       668      1028
+Training at seed: 76
+--------------------------------------------------------------------------
+Metric                   Trivial                  HGB             My model
+--------------------------------------------------------------------------
+Accuracy      0.8869616441942663   0.8869616441942663   0.6665139416153947
+Precision                    0.0                  0.0  0.17862595419847327
+Recall                       0.0                  0.0   0.5419803126809496
+F1                           0.0                  0.0   0.2686952777379073
+PR-AUC       0.11303835580573374  0.23127247748798815  0.19960835104966174
+Prec@k       0.11454545454545455  0.18272727272727274   0.1769090909090909
+Recall@k     0.36479444122756227   0.5819339895773017   0.5634047481181239
+--------------------------------------------------------------------------
+
+k = 5500 flagged (review capacity applied to this set)
+
+Confusion matrices (rows = actual, columns = predicted)
+
+Trivial
+              pred 0    pred 1
+  actual 0     13551         0
+  actual 1      1727         0
+
+HGB
+              pred 0    pred 1
+  actual 0     13551         0
+  actual 1      1727         0
+
+My model
+              pred 0    pred 1
+  actual 0      9247      4304
+  actual 1       791       936
+Training at seed: 127
+--------------------------------------------------------------------------
+Metric                   Trivial                  HGB             My model
+--------------------------------------------------------------------------
+Accuracy      0.8931994223447551   0.8931994223447551   0.7065117500328213
+Precision                    0.0                  0.0   0.1772582841579664
+Recall                       0.0                  0.0  0.48002458512599877
+F1                           0.0                  0.0   0.2589093320072932
+PR-AUC       0.10680057765524485  0.20964018406480855  0.19593288221352637
+Prec@k       0.11141502552881109  0.16466083150984684   0.1637490882567469
+Recall@k     0.37553779963122313   0.5550092194222496   0.5519360786724032
+--------------------------------------------------------------------------
+
+k = 5484 flagged (review capacity applied to this set)
+
+Confusion matrices (rows = actual, columns = predicted)
+
+Trivial
+              pred 0    pred 1
+  actual 0     13607         0
+  actual 1      1627         0
+
+HGB
+              pred 0    pred 1
+  actual 0     13607         0
+  actual 1      1627         0
+
+My model
+              pred 0    pred 1
+  actual 0      9982      3625
+  actual 1       846       781
+```
